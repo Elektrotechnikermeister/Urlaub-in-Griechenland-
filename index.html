@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a5fa8">
+<title>Μίλα! · Griechisch für unterwegs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1c2340; --muted:#7a83a6;
+    --line:#dde3f0; --blue:#1a5fa8; --blue-soft:#e8f0fb;
+    --gold:#c8860a; --gold-soft:#fdf3e0; --white-greek:#ffffff;
+    --shadow:0 1px 2px rgba(26,50,100,.05),0 8px 28px rgba(26,50,100,.08);
+    --nav-h:68px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(circle at 1px 1px,rgba(26,50,100,.04) 1px,transparent 0);
+    background-size:20px 20px;}
+
+  #app{position:relative;z-index:1;height:100%;max-width:520px;margin:0 auto;
+    display:flex;flex-direction:column;background:var(--bg);box-shadow:0 0 60px rgba(26,50,100,.07);}
+
+  .topbar{padding:calc(14px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;
+    background:linear-gradient(var(--bg) 78%,transparent);position:relative;z-index:5;}
+  .topbar .back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    display:none;place-items:center;cursor:pointer;color:var(--ink);flex:0 0 38px;}
+  .topbar.has-back .back{display:grid}
+  .topbar h1{font-family:'Fraunces',serif;font-weight:500;font-size:1.4rem;letter-spacing:-.01em;flex:1;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .topbar h1 em{font-style:italic;color:var(--gold)}
+  .lang-toggle{display:flex;gap:2px;background:var(--blue-soft);border-radius:999px;padding:3px;flex:0 0 auto}
+  .lang-toggle button{border:none;background:transparent;color:var(--blue);font-family:inherit;font-weight:700;
+    font-size:.74rem;padding:6px 10px;border-radius:999px;cursor:pointer;transition:.15s;letter-spacing:.02em}
+  .lang-toggle button.active{background:var(--blue);color:#fff}
+
+  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px calc(var(--nav-h) + 24px);}
+  .view{display:none;animation:fade .32s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .search{position:relative;margin:4px 0 18px}
+  .search input{width:100%;font-family:inherit;font-size:1rem;padding:14px 16px 14px 46px;
+    border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .search input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+  .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cat-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;
+    cursor:pointer;box-shadow:var(--shadow);transition:transform .15s;text-align:left}
+  .cat-card:active{transform:scale(.97)}
+  .cat-card .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    font-size:1.4rem;background:var(--gold-soft);margin-bottom:12px}
+  .cat-card h3{font-family:'Fraunces',serif;font-weight:500;font-size:1.05rem;line-height:1.2;letter-spacing:-.01em}
+  .cat-card .count{color:var(--muted);font-size:.8rem;margin-top:4px}
+
+  .hero{background:linear-gradient(135deg,#1a5fa8,#0d3d73);color:#fff;border-radius:20px;
+    padding:20px;margin-bottom:18px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;right:16px;top:50%;transform:translateY(-50%);
+    font-size:4.5rem;opacity:.08;font-family:'Fraunces',serif;}
+  .hero::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07)}
+  .hero .label{font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;opacity:.75}
+  .hero .it{font-family:'Fraunces',serif;font-size:1.45rem;font-weight:500;margin:6px 0 2px;line-height:1.25}
+  .hero .de{opacity:.85;font-size:.95rem}
+  .hero .ph{opacity:.65;font-size:.8rem;font-style:italic;margin-top:4px}
+  .hero button{margin-top:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);
+    color:#fff;font-family:inherit;font-size:.85rem;font-weight:600;padding:9px 16px;border-radius:999px;
+    cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .hero button:active{transform:scale(.96)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .row{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line);transition:background .15s}
+  .row:last-child{border-bottom:none}
+  .row .txt{flex:1;min-width:0}
+  .row .it{font-family:'Fraunces',serif;font-size:1.08rem;font-weight:500;line-height:1.3}
+  .row .de{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .row .ph{color:var(--gold);font-size:.78rem;margin-top:3px;font-style:italic}
+  .iconbtn{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+    background:#fff;cursor:pointer;display:grid;place-items:center;transition:.16s}
+  .iconbtn:active{transform:scale(.9)}
+  .play{color:var(--blue)}
+  .play:active{background:var(--blue);color:#fff}
+  .play.speaking{background:var(--gold);color:#fff;border-color:var(--gold);animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,134,10,.4)}50%{box-shadow:0 0 0 7px rgba(200,134,10,0)}}
+  .fav{color:var(--muted)}
+  .fav.on{color:var(--gold);border-color:var(--gold-soft);background:var(--gold-soft)}
+
+  .empty{text-align:center;color:var(--muted);padding:70px 24px}
+  .empty .big{font-size:2.4rem;margin-bottom:10px}
+
+  .seg{display:flex;gap:6px;background:var(--blue-soft);border-radius:12px;padding:5px;margin-bottom:18px}
+  .seg button{flex:1;font-family:inherit;font-size:.9rem;font-weight:600;border:none;background:transparent;
+    color:var(--blue);padding:9px;border-radius:8px;cursor:pointer;transition:.18s}
+  .seg button.active{background:var(--blue);color:#fff}
+
+  .flash{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:34px 24px;text-align:center;min-height:240px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;cursor:pointer;position:relative}
+  .flash .side-label{position:absolute;top:14px;left:0;right:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+  .flash .main{font-family:'Fraunces',serif;font-size:1.65rem;font-weight:500;line-height:1.25}
+  .flash .sub{color:var(--muted);margin-top:10px;font-size:.95rem}
+  .flash .ph{color:var(--gold);font-style:italic;font-size:.85rem;margin-top:6px}
+  .flash .tap{color:var(--muted);font-size:.82rem;margin-top:18px;opacity:.8}
+  .flash-actions{display:flex;gap:10px;margin-top:16px}
+  .flash-actions button{flex:1;font-family:inherit;font-weight:600;font-size:.95rem;padding:13px;border-radius:14px;
+    cursor:pointer;border:1px solid var(--line);background:var(--card);transition:.15s}
+  .flash-actions button:active{transform:scale(.97)}
+  .flash-actions .know{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+  .flash-actions .again{background:var(--gold-soft);color:var(--gold);border-color:transparent}
+  .progress{height:6px;background:var(--line);border-radius:999px;margin:0 0 16px;overflow:hidden}
+  .progress > div{height:100%;background:var(--blue);width:0;transition:width .3s}
+
+  .quiz-q{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:26px 22px;text-align:center;margin-bottom:14px}
+  .quiz-q .label{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
+  .quiz-q .q{font-family:'Fraunces',serif;font-size:1.45rem;font-weight:500;line-height:1.3}
+  .opts{display:grid;gap:10px}
+  .opt{font-family:inherit;font-size:1rem;text-align:left;padding:15px 16px;border-radius:14px;
+    border:1px solid var(--line);background:var(--card);cursor:pointer;transition:.15s;font-weight:500}
+  .opt:active{transform:scale(.99)}
+  .opt.correct{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+  .opt.wrong{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+  .opt:disabled{cursor:default}
+  .score-pill{text-align:center;color:var(--muted);font-size:.9rem;margin-top:14px}
+
+  .settings-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px 16px;margin-bottom:16px}
+  .set-row{padding:16px 0;border-bottom:1px solid var(--line)}
+  .set-row:last-child{border-bottom:none}
+  .set-row .t{font-weight:600;font-size:.98rem}
+  .set-row .d{color:var(--muted);font-size:.85rem;margin-top:3px}
+  .rate-opts{display:flex;gap:8px;margin-top:12px}
+  .rate-opts button{flex:1;font-family:inherit;font-weight:600;font-size:.88rem;padding:10px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+  .rate-opts button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .info{color:var(--muted);font-size:.82rem;line-height:1.6;text-align:center;padding:8px 10px 0}
+
+  .nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);background:rgba(255,255,255,.93);backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;z-index:10}
+  .nav button{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;color:var(--muted);font-family:inherit;font-size:.68rem;font-weight:600;transition:color .15s;padding-top:6px}
+  .nav button.active{color:var(--blue)}
+  .nav button svg{width:23px;height:23px}
+  .nav button .dot{width:5px;height:5px;border-radius:50%;background:var(--blue);opacity:0;transition:.2s}
+  .nav button.active .dot{opacity:1}
+
+  .toast{position:absolute;left:50%;bottom:calc(var(--nav-h) + 20px);transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:.88rem;font-weight:500;
+    opacity:0;pointer-events:none;transition:.25s;z-index:30;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Welcome */
+  .welcome{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(18,28,64,.58);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity .35s}
+  .welcome.show{opacity:1;pointer-events:auto}
+  .welcome-card{background:var(--card);border-radius:24px;max-width:360px;width:100%;padding:32px 26px 26px;text-align:center;
+    box-shadow:0 24px 70px rgba(18,28,64,.3);border:1px solid var(--line);
+    transform:translateY(18px) scale(.95);transition:transform .4s cubic-bezier(.2,.9,.3,1.2)}
+  .welcome.show .welcome-card{transform:none}
+  .welcome .flag-stripe{display:flex;border-radius:10px;overflow:hidden;height:8px;margin-bottom:16px}
+  .welcome .flag-stripe span{flex:1}
+  .welcome .flag-stripe span:nth-child(1){background:#0d5eaf}
+  .welcome .flag-stripe span:nth-child(2){background:#ffffff}
+  .welcome .flag-stripe span:nth-child(3){background:#0d5eaf}
+  .welcome .flag-stripe span:nth-child(4){background:#ffffff}
+  .welcome .flag-stripe span:nth-child(5){background:#0d5eaf}
+  .welcome .flag-stripe span:nth-child(6){background:#ffffff}
+  .welcome .flag-stripe span:nth-child(7){background:#0d5eaf}
+  .welcome .flag-stripe span:nth-child(8){background:#ffffff}
+  .welcome .flag-stripe span:nth-child(9){background:#0d5eaf}
+  .welcome .heart{font-size:2.3rem;margin:2px 0 6px;animation:beat 1.4s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}
+  .welcome h2{font-family:'Fraunces',serif;font-weight:500;font-size:1.9rem;letter-spacing:-.01em;line-height:1.1}
+  .welcome h2 em{font-style:italic;color:var(--blue)}
+  .welcome p{color:var(--muted);font-size:1rem;line-height:1.6;margin-top:12px}
+  .welcome p strong{color:var(--ink);font-weight:600}
+  .welcome .sign{margin-top:14px;font-family:'Fraunces',serif;font-style:italic;color:var(--gold);font-size:1.05rem}
+  .welcome button{margin-top:22px;width:100%;background:var(--blue);color:#fff;border:none;font-family:inherit;
+    font-size:1rem;font-weight:600;padding:15px;border-radius:14px;cursor:pointer;transition:.15s}
+  .welcome button:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar" id="topbar">
+    <div class="back" id="backBtn" role="button" aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </div>
+    <h1 id="title">Μίλα<em>!</em></h1>
+    <div class="lang-toggle" id="langToggle">
+      <button data-l="de" class="active">🇩🇪 DE</button>
+      <button data-l="es">🇪🇸 ES</button>
+    </div>
+  </div>
+
+  <div class="scroll" id="scroll">
+    <div class="view active" id="view-home">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="text" placeholder="" autocomplete="off">
+      </div>
+      <div class="hero" id="hero"></div>
+      <div class="grid" id="catGrid"></div>
+      <div id="searchResults"></div>
+    </div>
+    <div class="view" id="view-cat"><div class="card" id="catList"></div></div>
+    <div class="view" id="view-fav"><div id="favWrap"></div></div>
+    <div class="view" id="view-practice">
+      <div class="seg">
+        <button class="active" data-mode="flash" id="segFlash"></button>
+        <button data-mode="quiz" id="segQuiz"></button>
+      </div>
+      <div id="practiceBody"></div>
+    </div>
+    <div class="view" id="view-settings">
+      <div class="settings-card">
+        <div class="set-row">
+          <div class="t" id="setRateT"></div><div class="d" id="setRateD"></div>
+          <div class="rate-opts" id="rateOpts">
+            <button data-rate="0.7" id="rateSlow"></button>
+            <button data-rate="0.92" class="active" id="rateNormal"></button>
+            <button data-rate="1.1" id="rateFast"></button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="t" id="setTestT"></div><div class="d" id="setTestD"></div>
+          <div class="rate-opts"><button id="testVoice" style="flex:1"></button></div>
+        </div>
+        <div class="set-row">
+          <div class="t" id="setClearT"></div><div class="d" id="setClearD"></div>
+          <div class="rate-opts"><button id="clearFav" style="flex:1"></button></div>
+        </div>
+      </div>
+      <div class="info" id="voiceInfo"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <nav class="nav">
+    <button class="active" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      <span class="lbl"></span><span class="dot"></span>
+    </button>
+    <button data-tab="fav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      <span class="lbl"></span><span class="dot"></span>
+    </button>
+    <button data-tab="practice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span class="lbl"></span><span class="dot"></span>
+    </button>
+    <button data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="lbl"></span><span class="dot"></span>
+    </button>
+  </nav>
+
+  <div class="welcome" id="welcome">
+    <div class="welcome-card">
+      <div class="flag-stripe"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="heart">💙</div>
+      <h2 id="wGreet"></h2>
+      <p id="wP1"></p>
+      <p id="wP2"></p>
+      <div class="sign" id="wSign"></div>
+      <button id="welcomeClose"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ UI-TEXTE ============ */
+const LANG={
+  de:{
+    searchPlaceholder:"Satz oder Wort suchen …",
+    heroLabel:"Satz des Moments", listen:"Anhören",
+    count:n=>n+" Sätze",
+    nav:{home:"Kategorien",fav:"Favoriten",practice:"Üben",settings:"Mehr"},
+    titles:{home:'Μίλα<em>!</em>',fav:"Favoriten",practice:"Üben",settings:"Mehr"},
+    segFlash:"Karteikarten", segQuiz:"Quiz",
+    flashTr:"Deutsch", flashIt:"Griechisch", tap:"Tippen zum Umdrehen",
+    again:"↻ Nochmal", next:"✓ Weiter", flip:"Umdrehen",
+    cardOf:(a,b)=>"Karte "+a+" von "+b,
+    roundDone:"Durchlauf geschafft!", cardsDone:n=>n+" Karten geübt.", practiceAgain:"Nochmal üben",
+    quizQ:"Was bedeutet?", quizProg:(a,b,s)=>"Frage "+a+" von "+b+" · "+s+" richtig",
+    quizRes:(s,t)=>s+" von "+t+" richtig!", newQuiz:"Neues Quiz",
+    rateT:"Sprechtempo", rateD:"Wie schnell die Aussprache vorgelesen wird.",
+    slow:"Langsam", normal:"Normal", fast:"Schnell",
+    testT:"Aussprache testen", testD:"Prüfen, ob das Gerät eine griechische Stimme hat.", testB:"🔊 „Γεια σας!“ abspielen",
+    clearT:"Favoriten zurücksetzen", clearD:"Löscht alle gespeicherten Lieblingssätze.", clearB:"Alle Favoriten löschen",
+    voiceNone:"Keine griechische Stimme installiert – der Text wird mit der Standardstimme vorgelesen.",
+    voiceFound:n=>"✓ Griechische Stimme gefunden: "+n, voiceUnsupported:"Dieser Browser unterstützt keine Sprachausgabe.",
+    favAdd:"Zu Favoriten hinzugefügt ❤", favRem:"Aus Favoriten entfernt", favClear:"Favoriten gelöscht", noVoice:"Sprachausgabe nicht verfügbar",
+    noResults:"Keine Sätze gefunden.", favEmpty:"Noch keine Favoriten.", favHint:"Tippe bei einem Satz auf das Herz.",
+    wGreet:'Γεια σας <em>Ελλάδα!</em>',
+    wP1:'Dein persönlicher Sprachbegleiter für <strong>Griechenland</strong> – ob Urlaub, Inselhopping oder Städtetrip.',
+    wP2:'Über 90 Sätze in 13 Kategorien – mit Übersetzung, Aussprache und Lernmodus. Einfach antippen und loslegen! 🇬🇷',
+    wSign:"Mit ♥ von Dirk erstellt – im Caffè del Teatro, Genova ☕",
+    wBtn:"Los geht's! · Εντάξει! 🇬🇷"
+  },
+  es:{
+    searchPlaceholder:"Buscar frase o palabra …",
+    heroLabel:"Frase del momento", listen:"Escuchar",
+    count:n=>n+" frases",
+    nav:{home:"Categorías",fav:"Favoritos",practice:"Practicar",settings:"Más"},
+    titles:{home:'Μίλα<em>!</em>',fav:"Favoritos",practice:"Practicar",settings:"Más"},
+    segFlash:"Tarjetas", segQuiz:"Quiz",
+    flashTr:"Español", flashIt:"Griego", tap:"Toca para girar",
+    again:"↻ Otra vez", next:"✓ Siguiente", flip:"Girar",
+    cardOf:(a,b)=>"Tarjeta "+a+" de "+b,
+    roundDone:"¡Ronda completada!", cardsDone:n=>n+" tarjetas practicadas.", practiceAgain:"Practicar de nuevo",
+    quizQ:"¿Qué significa?", quizProg:(a,b,s)=>"Pregunta "+a+" de "+b+" · "+s+" correctas",
+    quizRes:(s,t)=>s+" de "+t+" correctas", newQuiz:"Nuevo quiz",
+    rateT:"Velocidad de voz", rateD:"A qué velocidad se lee la pronunciación.",
+    slow:"Lenta", normal:"Normal", fast:"Rápida",
+    testT:"Probar pronunciación", testD:"Comprueba si el dispositivo tiene voz griega.", testB:"🔊 Reproducir «Γεια σας!»",
+    clearT:"Restablecer favoritos", clearD:"Borra todas las frases favoritas.", clearB:"Borrar todos los favoritos",
+    voiceNone:"No hay voz griega instalada – el texto se leerá con la voz predeterminada.",
+    voiceFound:n=>"✓ Voz griega encontrada: "+n, voiceUnsupported:"Este navegador no admite la lectura de voz.",
+    favAdd:"Añadido a favoritos ❤", favRem:"Eliminado de favoritos", favClear:"Favoritos borrados", noVoice:"Lectura de voz no disponible",
+    noResults:"No se encontraron frases.", favEmpty:"Aún no hay favoritos.", favHint:"Toca el corazón en una frase.",
+    wGreet:'Γεια σας <em>Ελλάδα!</em>',
+    wP1:'Tu guía de idioma personal para <strong>Grecia</strong> – para viajes, vacaciones o escapadas a las islas.',
+    wP2:'Más de 90 frases en 13 categorías – con traducción, pronunciación y modo práctica. ¡Solo toca y empieza! 🇬🇷',
+    wSign:"Hecha con ♥ por Dirk – en el Caffè del Teatro, Génova ☕",
+    wBtn:"¡Vamos! · Εντάξει! 🇬🇷"
+  }
+};
+
+/* ============ DATEN · [griechisch, de, de_aussprache, es, es_aussprache] ============
+   Aussprache-Legende:
+   DE: CH=wie in Bach, TH=wie engl. think, J=Jota, NG=nasal n
+   ES: J=jota española, Z=z europea, Y=ye */
+const DATA=[
+ {id:"begruessung",icon:"👋",cat:{de:"Begrüßung & Höflichkeit",es:"Saludos y cortesía"},items:[
+  ["Γεια σας","Guten Tag (formal)","JA-sass","Buenos días / tardes (formal)","YA-sas"],
+  ["Γεια σου","Hallo (locker)","JA-su","Hola (informal)","YA-su"],
+  ["Καλημέρα","Guten Morgen","kali-ME-ra","Buenos días","kali-ME-ra"],
+  ["Καλησπέρα","Guten Abend","kalis-PE-ra","Buenas tardes","kalis-PE-ra"],
+  ["Αντίο","Auf Wiedersehen","an-DI-o","Adiós","an-DI-o"],
+  ["Παρακαλώ","Bitte / Gern geschehen","pa-ra-ka-LO","Por favor / De nada","pa-ra-ka-LO"],
+  ["Ευχαριστώ πολύ","Vielen Dank","ef-cha-ris-TO po-LI","Muchas gracias","ef-cha-ris-TO po-LI"],
+  ["Συγγνώμη","Entschuldigung","sig-NO-mi","Disculpe","sig-NO-mi"],
+  ["Ναι / Όχι","Ja / Nein","NE / O-chi","Sí / No","NE / O-ji"],
+  ["Δεν μιλώ ελληνικά","Ich spreche kein Griechisch","den mi-LO e-li-ni-KA","No hablo griego","den mi-LO e-li-ni-KA"],
+  [{de:"Μιλάτε γερμανικά;",es:"Μιλάτε ισπανικά;"},"Sprechen Sie Deutsch?","mi-LA-te jer-ma-ni-KA","¿Habla español?","mi-LA-te is-pa-ni-KA"],
+  ["Δεν κατάλαβα","Ich habe nicht verstanden","den ka-TA-la-va","No he entendido","den ka-TA-la-va"],
+  ["Μπορείτε να επαναλάβετε;","Können Sie das wiederholen?","bo-RI-te na e-pa-na-LA-ve-te","¿Puede repetir?","bo-RI-te na e-pa-na-LA-ve-te"],
+ ]},
+ {id:"restaurant",icon:"🍽️",cat:{de:"Restaurant & Taverne",es:"Restaurante y taberna"},items:[
+  ["Ένα τραπέζι για δύο, παρακαλώ","Einen Tisch für zwei, bitte","E-na tra-PE-zi ya DI-o","Una mesa para dos, por favor","E-na tra-PE-zi ya DI-o"],
+  ["Τον κατάλογο, παρακαλώ","Die Speisekarte, bitte","ton ka-TA-lo-go pa-ra-ka-LO","La carta, por favor","ton ka-TA-lo-go pa-ra-ka-LO"],
+  ["Θα ήθελα έναν καφέ","Ich hätte gerne einen Kaffee","tha I-the-la E-nan ka-FE","Quiero un café","tha I-the-la E-nan ka-FE"],
+  ["Τι μου προτείνετε;","Was empfehlen Sie?","ti mu pro-TI-ne-te","¿Qué me recomienda?","ti mu pro-TI-ne-te"],
+  ["Νερό, παρακαλώ","Wasser, bitte","ne-RO pa-ra-ka-LO","Agua, por favor","ne-RO pa-ra-ka-LO"],
+  ["Είναι πολύ νόστιμο!","Es ist sehr lecker!","I-ne po-LI NOS-ti-mo","¡Está muy rico!","I-ne po-LI NOS-ti-mo"],
+  ["Είμαι αλλεργικός σε …","Ich bin allergisch gegen …","I-me a-ler-ji-KOS se","Soy alérgico a …","I-me a-ler-ji-KOS se"],
+  ["Χωρίς γλουτένη, παρακαλώ","Ohne Gluten, bitte","cho-RIS glu-TE-ni","Sin gluten, por favor","jo-RIS glu-TE-ni"],
+  ["Τον λογαριασμό, παρακαλώ","Die Rechnung, bitte","ton lo-ja-rias-MO pa-ra-ka-LO","La cuenta, por favor","ton lo-ja-rias-MO pa-ra-ka-LO"],
+ ]},
+ {id:"bezahlen",icon:"💶",cat:{de:"Bezahlen",es:"Pagar"},items:[
+  ["Πόσο κοστίζει;","Wie viel kostet das?","PO-so kos-TI-zi","¿Cuánto cuesta?","PO-so kos-TI-zi"],
+  ["Πληρώνω μετρητά","Ich zahle bar","pli-RO-no me-tri-TA","Pago en efectivo","pli-RO-no me-tri-TA"],
+  ["Μπορώ να πληρώσω με κάρτα;","Kann ich mit Karte zahlen?","bo-RO na pli-RO-so me KAR-ta","¿Puedo pagar con tarjeta?","bo-RO na pli-RO-so me KAR-ta"],
+  ["Κρατήστε τα ρέστα","Stimmt so (Wechselgeld behalten)","kra-TIS-te ta RES-ta","Quédese con el cambio","kra-TIS-te ta RES-ta"],
+  ["Μπορώ να έχω απόδειξη;","Kann ich den Beleg haben?","bo-RO na E-cho a-PO-di-ksi","¿Me da el recibo?","bo-RO na E-cho a-PO-di-ksi"],
+  ["Μπορούμε να πληρώσουμε χωριστά;","Können wir getrennt zahlen?","bo-RU-me na pli-RO-su-me cho-ris-TA","¿Podemos pagar por separado?","bo-RU-me na pli-RO-su-me jo-ris-TA"],
+ ]},
+ {id:"hotel",icon:"🛎️",cat:{de:"Im Hotel",es:"En el hotel"},items:[
+  ["Έχω κράτηση","Ich habe eine Reservierung","E-cho KRA-ti-si","Tengo una reserva","E-cho KRA-ti-si"],
+  ["Έχετε ελεύθερο δωμάτιο;","Haben Sie ein Zimmer frei?","E-che-te e-LEF-the-ro do-MA-tio","¿Tienen habitación libre?","E-che-te e-LEF-te-ro do-MA-tio"],
+  ["Τι ώρα είναι το πρωινό;","Wann gibt es Frühstück?","ti O-ra I-ne to proi-NO","¿A qué hora es el desayuno?","ti O-ra I-ne to proi-NO"],
+  ["Το κλειδί, παρακαλώ","Den Schlüssel, bitte","to kli-DI pa-ra-ka-LO","La llave, por favor","to kli-DI pa-ra-ka-LO"],
+  ["Το WiFi δεν λειτουργεί","Das WLAN funktioniert nicht","to WI-fi den li-tur-JI","El WiFi no funciona","to WI-fi den li-tur-YI"],
+  ["Τι ώρα είναι το check-out;","Wann ist der Check-out?","ti O-ra I-ne to CHECK-out","¿A qué hora es la salida?","ti O-ra I-ne to CHECK-out"],
+  ["Μπορώ να αφήσω τις αποσκευές εδώ;","Kann ich das Gepäck hier lassen?","bo-RO na a-FI-so tis a-pos-ke-VES e-DO","¿Puedo dejar el equipaje aquí?","bo-RO na a-FI-so tis a-pos-ke-VES e-DO"],
+ ]},
+ {id:"einkaufen",icon:"🛍️",cat:{de:"Einkaufen",es:"De compras"},items:[
+  ["Πόσο κάνει;","Was kostet das?","PO-so KA-ni","¿Cuánto es?","PO-so KA-ni"],
+  ["Έχετε αυτό σε άλλο νούμερο;","Haben Sie das in einer anderen Größe?","E-che-te af-TO se A-lo NU-me-ro","¿Tienen esto en otra talla?","E-che-te af-TO se A-lo NU-me-ro"],
+  ["Απλώς κοιτάζω","Ich schaue nur","a-PLOS ki-TA-zo","Solo estoy mirando","a-PLOS ki-TA-zo"],
+  ["Το παίρνω","Ich nehme es","to PER-no","Me lo llevo","to PER-no"],
+  ["Είναι πολύ ακριβό","Das ist zu teuer","I-ne po-LI a-kri-VO","Es demasiado caro","I-ne po-LI a-kri-VO"],
+  ["Μια σακούλα, παρακαλώ","Eine Tüte, bitte","mia sa-KU-la pa-ra-ka-LO","Una bolsa, por favor","mia sa-KU-la pa-ra-ka-LO"],
+  ["Μπορώ να το δοκιμάσω;","Kann ich es anprobieren?","bo-RO na to do-ki-MA-so","¿Puedo probármelo?","bo-RO na to do-ki-MA-so"],
+ ]},
+ {id:"weg",icon:"🧭",cat:{de:"Wegbeschreibung",es:"Direcciones"},items:[
+  ["Πού είναι …;","Wo ist …?","PU I-ne","¿Dónde está …?","PU I-ne"],
+  ["Πού είναι η τουαλέτα;","Wo ist die Toilette?","PU I-ne i tua-LE-ta","¿Dónde está el baño?","PU I-ne i tua-LE-ta"],
+  ["Πώς πάω στον σταθμό;","Wie komme ich zum Bahnhof?","POS PA-o ston sta-THMO","¿Cómo llego a la estación?","POS PA-o ston sta-TMO"],
+  ["Είναι μακριά;","Ist es weit?","I-ne ma-KRIA","¿Está lejos?","I-ne ma-KRIA"],
+  ["Δεξιά / Αριστερά","Rechts / Links","de-KSIA / a-ris-te-RA","A la derecha / A la izquierda","de-KSIA / a-ris-te-RA"],
+  ["Ευθεία","Geradeaus","ef-THI-a","Todo recto","ef-TI-a"],
+  ["Έχω χαθεί","Ich habe mich verlaufen","E-cho cha-THI","Me he perdido","E-cho ja-TI"],
+  ["Μπορείτε να μου δείξετε στον χάρτη;","Können Sie es auf der Karte zeigen?","bo-RI-te na mu DIK-se-te ston CHAR-ti","¿Me lo puede mostrar en el mapa?","bo-RI-te na mu DIK-se-te ston JAR-ti"],
+ ]},
+ {id:"verkehr",icon:"🚢",cat:{de:"Bus, Fähre & Taxi",es:"Bus, ferry y taxi"},items:[
+  ["Ένα εισιτήριο για Αθήνα, παρακαλώ","Eine Fahrkarte nach Athen, bitte","E-na i-si-TI-rio ya a-THI-na","Un billete para Atenas, por favor","E-na i-si-TI-rio ya a-TI-na"],
+  ["Τι ώρα φεύγει το πλοίο;","Wann fährt die Fähre ab?","ti O-ra FEV-ji to PLI-o","¿A qué hora sale el ferry?","ti O-ra FEV-ji to PLI-o"],
+  ["Από ποια αποβάθρα;","Von welchem Gleis / Kai?","a-PO PIA a-po-VA-thra","¿De qué muelle?","a-PO PIA a-po-VA-tra"],
+  ["Πηγαίνει αυτό το λεωφορείο στο κέντρο;","Fährt dieser Bus ins Zentrum?","pi-JE-ni af-TO to le-o-fo-RI-o sto KEN-dro","¿Este autobús va al centro?","pi-JE-ni af-TO to le-o-fo-RI-o sto KEN-dro"],
+  ["Πάμε σε αυτή τη διεύθυνση","Fahren Sie zu dieser Adresse","PA-me se af-TI ti di-EF-thin-si","Lléveme a esta dirección","PA-me se af-TI ti di-EF-tin-si"],
+  ["Πόσο κοστίζει η διαδρομή;","Was kostet die Fahrt?","PO-so kos-TI-zi i dia-dro-MI","¿Cuánto cuesta el trayecto?","PO-so kos-TI-zi i dia-dro-MI"],
+  ["Κατεβαίνω εδώ","Ich steige hier aus","ka-te-VE-no e-DO","Bajo aquí","ka-te-VE-no e-DO"],
+ ]},
+ {id:"arzt",icon:"🩺",cat:{de:"Arzt & Apotheke",es:"Médico y farmacia"},items:[
+  ["Δεν αισθάνομαι καλά","Mir geht es nicht gut","den es-THA-no-me ka-LA","No me siento bien","den es-TA-no-me ka-LA"],
+  ["Με πονά το κεφάλι","Ich habe Kopfschmerzen","me po-NA to ke-FA-li","Me duele la cabeza","me po-NA to ke-FA-li"],
+  ["Με πονά η κοιλιά","Ich habe Bauchschmerzen","me po-NA i koi-LIA","Me duele la barriga","me po-NA i koi-LIA"],
+  ["Με πονά εδώ","Hier tut es weh","me po-NA e-DO","Me duele aquí","me po-NA e-DO"],
+  ["Έχω πυρετό","Ich habe Fieber","E-cho pi-re-TO","Tengo fiebre","E-cho pi-re-TO"],
+  ["Έχετε κάτι για το κρυολόγημα;","Haben Sie etwas gegen Erkältung?","E-che-te KA-ti ya to krio-LO-ji-ma","¿Tienen algo para el resfriado?","E-che-te KA-ti ya to krio-LO-ji-ma"],
+  ["Είμαι αλλεργικός στην πενικιλίνη","Ich bin allergisch gegen Penicillin","I-me a-ler-ji-KOS stin pe-ni-ki-LI-ni","Soy alérgico a la penicilina","I-me a-ler-ji-KOS stin pe-ni-ki-LI-ni"],
+ ]},
+ {id:"notfall",icon:"🆘",cat:{de:"Notfälle",es:"Emergencias"},items:[
+  ["Βοήθεια!","Hilfe!","vo-I-thia","¡Ayuda!","vo-I-tia"],
+  ["Καλέστε ασθενοφόρο!","Rufen Sie einen Krankenwagen!","ka-LES-te as-the-no-FO-ro","¡Llame a una ambulancia!","ka-LES-te as-te-no-FO-ro"],
+  ["Καλέστε την αστυνομία!","Rufen Sie die Polizei!","ka-LES-te tin as-ti-no-MI-a","¡Llame a la policía!","ka-LES-te tin as-ti-no-MI-a"],
+  ["Χρειάζομαι βοήθεια","Ich brauche Hilfe","chria-ZO-me vo-I-thia","Necesito ayuda","jria-ZO-me vo-I-tia"],
+  ["Έχασα το πορτοφόλι μου","Ich habe meinen Geldbeutel verloren","E-cha-sa to por-to-FO-li mu","He perdido la cartera","E-cha-sa to por-to-FO-li mu"],
+  ["Είναι επείγον","Es ist ein Notfall","I-ne e-PI-gon","Es una emergencia","I-ne e-PI-gon"],
+ ]},
+ {id:"strand",icon:"🏖️",cat:{de:"Strand & Inseln",es:"Playa e islas"},items:[
+  ["Πού είναι η παραλία;","Wo ist der Strand?","PU I-ne i pa-ra-LI-a","¿Dónde está la playa?","PU I-ne i pa-ra-LI-a"],
+  ["Πόσο κοστίζει μια ξαπλώστρα;","Was kostet eine Liege?","PO-so kos-TI-zi mia ksa-PLOS-tra","¿Cuánto cuesta una hamaca?","PO-so kos-TI-zi mia ksa-PLOS-tra"],
+  ["Μπορεί κανείς να κολυμπήσει εδώ;","Kann man hier schwimmen?","bo-RI ka-NIS na ko-lim-BI-si e-DO","¿Se puede nadar aquí?","bo-RI ka-NIS na ko-lim-BI-si e-DO"],
+  ["Θα ήθελα να νοικιάσω …","Ich möchte … mieten","tha I-the-la na ni-KIA-so","Quiero alquilar …","tha I-the-la na ni-KIA-so"],
+  ["Ένα παγωτό, παρακαλώ","Ein Eis, bitte","E-na pa-jo-TO pa-ra-ka-LO","Un helado, por favor","E-na pa-jo-TO pa-ra-ka-LO"],
+  ["Τι ωραία μέρα!","Was für ein schöner Tag!","ti o-RE-a ME-ra","¡Qué día tan bonito!","ti o-RE-a ME-ra"],
+ ]},
+ {id:"smalltalk",icon:"💬",cat:{de:"Kennenlernen",es:"Conocer gente"},items:[
+  ["Τι κάνεις;","Wie geht es dir?","ti KA-nis","¿Cómo estás?","ti KA-nis"],
+  ["Καλά, ευχαριστώ","Gut, danke","ka-LA ef-cha-ris-TO","Bien, gracias","ka-LA ef-cha-ris-TO"],
+  ["Πώς σε λένε;","Wie heißt du?","POS se LE-ne","¿Cómo te llamas?","POS se LE-ne"],
+  ["Με λένε …","Ich heiße …","me LE-ne","Me llamo …","me LE-ne"],
+  ["Χάρηκα!","Freut mich!","CHA-ri-ka","¡Encantado!","JA-ri-ka"],
+  ["Από πού είσαι;","Woher kommst du?","a-PO PU I-se","¿De dónde eres?","a-PO PU I-se"],
+  [{de:"Είμαι από τη Γερμανία",es:"Είμαι από την Ισπανία"},"Ich komme aus Deutschland","I-me a-PO ti jer-ma-NI-a","Soy de España","I-me a-PO tin is-pa-NI-a"],
+ ]},
+ {id:"zeit",icon:"🕐",cat:{de:"Zeit, Datum & Wetter",es:"Hora, fecha y tiempo"},items:[
+  ["Τι ώρα είναι;","Wie spät ist es?","ti O-ra I-ne","¿Qué hora es?","ti O-ra I-ne"],
+  ["Σήμερα / Αύριο / Χθες","Heute / Morgen / Gestern","SI-me-ra / AV-rio / CHTHES","Hoy / Mañana / Ayer","SI-me-ra / AV-rio / KTES"],
+  ["Τι ώρα ανοίγετε;","Wann öffnen Sie?","ti O-ra a-NI-je-te","¿A qué hora abren?","ti O-ra a-NI-ye-te"],
+  ["Είστε ανοιχτοί τις Κυριακές;","Ist sonntags geöffnet?","IS-te a-nik-TI tis ki-ria-KES","¿Abre los domingos?","IS-te a-nik-TI tis ki-ria-KES"],
+  ["Κάνει ζέστη / κρύο","Es ist warm / kalt","KA-ni ZES-ti / KRI-o","Hace calor / frío","KA-ni ZES-ti / KRI-o"],
+  ["Βρέχει","Es regnet","VRE-chi","Llueve","VRE-ji"],
+  ["Έχει ήλιο","Die Sonne scheint","E-chi I-li-o","Hace sol","E-ji I-li-o"],
+ ]},
+ {id:"zahlen",icon:"🔢",cat:{de:"Zahlen",es:"Números"},items:[
+  ["ένα · δύο · τρία","eins · zwei · drei","E-na · DI-o · TRI-a","uno · dos · tres","E-na · DI-o · TRIA"],
+  ["τέσσερα · πέντε · έξι","vier · fünf · sechs","TES-se-ra · PEN-te · EK-si","cuatro · cinco · seis","TES-se-ra · PEN-te · EK-si"],
+  ["επτά · οκτώ · εννέα","sieben · acht · neun","ep-TA · ok-TO · e-NEA","siete · ocho · nueve","ep-TA · ok-TO · e-NEA"],
+  ["δέκα · έντεκα · δώδεκα","zehn · elf · zwölf","DE-ka · EN-de-ka · DO-de-ka","diez · once · doce","DE-ka · EN-de-ka · DO-de-ka"],
+  ["είκοσι · πενήντα","zwanzig · fünfzig","I-ko-si · pe-NIN-da","veinte · cincuenta","I-ko-si · pe-NIN-da"],
+  ["εκατό · χίλια","hundert · tausend","e-ka-TO · CHI-lia","cien · mil","e-ka-TO · JI-lia"],
+ ]},
+];
+
+const ALL=[];
+DATA.forEach(g=>g.items.forEach((it,i)=>ALL.push({key:g.id+"-"+i,it0:it[0],de:it[1],dePh:it[2],es:it[3],esPh:it[4],gid:g.id})));
+
+/* ============ STATE ============ */
+const store=(()=>{
+  let mem={},ok=false;
+  try{localStorage.setItem("__t","1");localStorage.removeItem("__t");ok=true;}catch(e){ok=false;}
+  return{get(k,d){try{const v=ok?localStorage.getItem(k):mem[k];return v?JSON.parse(v):d;}catch(e){return d;}},
+         set(k,v){try{const s=JSON.stringify(v);if(ok)localStorage.setItem(k,s);else mem[k]=s;}catch(e){}}};
+})();
+let lang=store.get("lang_gr","de");
+let favs=new Set(store.get("favs_gr",[]));
+let rate=store.get("rate_gr",0.92);
+let currentTab="home",currentView="home",currentCatId=null;
+const L=()=>LANG[lang];
+
+function disp(e){
+  const it=(e.it0&&typeof e.it0==="object")?e.it0[lang]:e.it0;
+  return{it,tr:lang==="de"?e.de:e.es,ph:lang==="de"?e.dePh:e.esPh};
+}
+function catName(g){return g.cat[lang];}
+
+/* ============ AUDIO (el-GR) ============ */
+let grVoice=null;
+function pickVoice(){
+  const vs=(window.speechSynthesis?speechSynthesis.getVoices():[])||[];
+  grVoice=vs.find(v=>v.lang==="el-GR")||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith("el"))||null;
+  updateVoiceInfo();
+}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+let currentBtn=null;
+function speak(text,btn){
+  if(!("speechSynthesis" in window)){toast(L().noVoice);return;}
+  speechSynthesis.cancel();
+  if(currentBtn)currentBtn.classList.remove("speaking");
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="el-GR";if(grVoice)u.voice=grVoice;u.rate=rate;
+  if(btn){u.onstart=()=>{btn.classList.add("speaking");currentBtn=btn;};
+          u.onend=()=>{btn.classList.remove("speaking");currentBtn=null;};
+          u.onerror=()=>{btn.classList.remove("speaking");};}
+  speechSynthesis.speak(u);
+}
+function updateVoiceInfo(){
+  const el=document.getElementById("voiceInfo");if(!el)return;
+  if(!("speechSynthesis" in window)){el.textContent=L().voiceUnsupported;return;}
+  el.textContent=grVoice?L().voiceFound(grVoice.name):L().voiceNone;
+}
+
+const playSvg=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>`;
+function heartSvg(f){return `<svg width="17" height="17" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>`;}
+
+function rowEl(e){
+  const d=disp(e);const row=document.createElement("div");row.className="row";
+  const fav=favs.has(e.key);
+  row.innerHTML=`<div class="txt"><div class="it">${d.it}</div><div class="de">${d.tr}</div><div class="ph">[ ${d.ph} ]</div></div>
+    <button class="iconbtn fav ${fav?'on':''}">${heartSvg(fav)}</button>
+    <button class="iconbtn play">${playSvg}</button>`;
+  const favBtn=row.querySelector(".fav"),playBtn=row.querySelector(".play");
+  playBtn.addEventListener("click",()=>speak(d.it,playBtn));
+  favBtn.addEventListener("click",()=>{
+    if(favs.has(e.key)){favs.delete(e.key);favBtn.classList.remove("on");favBtn.innerHTML=heartSvg(false);toast(L().favRem);}
+    else{favs.add(e.key);favBtn.classList.add("on");favBtn.innerHTML=heartSvg(true);toast(L().favAdd);}
+    store.set("favs_gr",[...favs]);
+  });
+  return row;
+}
+
+function renderHero(){
+  const e=ALL[Math.floor(Math.random()*ALL.length)];const d=disp(e);
+  const h=document.getElementById("hero");
+  h.innerHTML=`<div class="label">${L().heroLabel}</div><div class="it">${d.it}</div><div class="de">${d.tr}</div>
+    <div class="ph">[ ${d.ph} ]</div><button id="heroPlay">${playSvg} ${L().listen}</button>`;
+  document.getElementById("heroPlay").addEventListener("click",()=>speak(d.it,null));
+}
+function renderGrid(){
+  const g=document.getElementById("catGrid");g.innerHTML="";
+  DATA.forEach(group=>{
+    const c=document.createElement("button");c.className="cat-card";
+    c.innerHTML=`<div class="ico">${group.icon}</div><h3>${catName(group)}</h3><div class="count">${L().count(group.items.length)}</div>`;
+    c.addEventListener("click",()=>openCat(group.id));g.appendChild(c);
+  });
+}
+function openCat(id){
+  currentCatId=id;currentView="cat";
+  const group=DATA.find(g=>g.id===id);
+  const list=document.getElementById("catList");list.innerHTML="";
+  group.items.forEach((it,i)=>list.appendChild(rowEl(ALL.find(e=>e.key===id+"-"+i))));
+  showView("cat");
+  document.getElementById("title").innerHTML=group.icon+"  "+catName(group);
+  document.getElementById("topbar").classList.add("has-back");
+}
+
+const searchInput=document.getElementById("search");
+searchInput.addEventListener("input",()=>{
+  const q=searchInput.value.trim().toLowerCase();
+  const hero=document.getElementById("hero"),grid=document.getElementById("catGrid"),res=document.getElementById("searchResults");
+  if(!q){hero.style.display="";grid.style.display="";res.innerHTML="";return;}
+  hero.style.display="none";grid.style.display="none";
+  const hits=ALL.filter(e=>{const d=disp(e);return(d.it+" "+d.tr).toLowerCase().includes(q);});
+  if(!hits.length){res.innerHTML=`<div class="empty"><div class="big">🔍</div>${L().noResults}</div>`;return;}
+  res.innerHTML=`<div class="card" id="resCard"></div>`;
+  const card=document.getElementById("resCard");hits.forEach(e=>card.appendChild(rowEl(e)));
+});
+
+function renderFav(){
+  const w=document.getElementById("favWrap");
+  const list=ALL.filter(e=>favs.has(e.key));
+  if(!list.length){w.innerHTML=`<div class="empty"><div class="big">❤</div>${L().favEmpty}<br><span style="font-size:.85rem">${L().favHint}</span></div>`;return;}
+  w.innerHTML=`<div class="card" id="favCard"></div>`;
+  const card=document.getElementById("favCard");list.forEach(e=>card.appendChild(rowEl(e)));
+}
+
+let practiceMode="flash";
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");practiceMode=b.dataset.mode;renderPractice();
+}));
+function practicePool(){const f=ALL.filter(e=>favs.has(e.key));return f.length>=4?f:ALL;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+let fcIdx=0,fcFlipped=false,fcOrder=[];
+function startFlash(){fcOrder=shuffle(practicePool());fcIdx=0;fcFlipped=false;drawFlash();}
+function drawFlash(){
+  const body=document.getElementById("practiceBody");
+  if(!fcOrder.length){body.innerHTML="<div class='empty'>—</div>";return;}
+  const e=fcOrder[fcIdx],d=disp(e),pct=Math.round(fcIdx/fcOrder.length*100);
+  body.innerHTML=`<div class="progress"><div style="width:${pct}%"></div></div>
+    <div class="flash" id="flashCard">
+      <div class="side-label">${fcFlipped?L().flashIt:L().flashTr}</div>
+      ${fcFlipped?`<div class="main">${d.it}</div><div class="ph">[ ${d.ph} ]</div><div class="sub">${d.tr}</div>`
+                 :`<div class="main">${d.tr}</div><div class="tap">${L().tap}</div>`}
+    </div>
+    <div class="flash-actions">
+      ${fcFlipped?`<button class="again" id="fcAgain">${L().again}</button><button class="know" id="fcKnow">${L().next}</button>`
+                 :`<button id="fcPlay">${playSvg} ${L().listen}</button><button id="fcFlip" class="know">${L().flip}</button>`}
+    </div>
+    <div class="score-pill">${L().cardOf(fcIdx+1,fcOrder.length)}</div>`;
+  document.getElementById("flashCard").addEventListener("click",()=>{fcFlipped=!fcFlipped;drawFlash();});
+  if(fcFlipped){
+    document.getElementById("fcKnow").addEventListener("click",ev=>{ev.stopPropagation();nextFlash();});
+    document.getElementById("fcAgain").addEventListener("click",ev=>{ev.stopPropagation();nextFlash();});
+  }else{
+    document.getElementById("fcFlip").addEventListener("click",ev=>{ev.stopPropagation();fcFlipped=true;drawFlash();});
+    document.getElementById("fcPlay").addEventListener("click",ev=>{ev.stopPropagation();speak(d.it,null);});
+  }
+}
+function nextFlash(){
+  fcFlipped=false;fcIdx++;
+  if(fcIdx>=fcOrder.length){
+    document.getElementById("practiceBody").innerHTML=
+      `<div class="empty"><div class="big">🎉</div>${L().roundDone}<br><span style="font-size:.85rem">${L().cardsDone(fcOrder.length)}</span><div class="flash-actions" style="max-width:240px;margin:18px auto 0"><button class="know" id="fcRestart">${L().practiceAgain}</button></div></div>`;
+    document.getElementById("fcRestart").addEventListener("click",startFlash);return;
+  }
+  drawFlash();
+}
+
+let quizScore=0,quizCount=0,quizTotal=8;
+function startQuiz(){quizScore=0;quizCount=0;drawQuiz();}
+function drawQuiz(){
+  const body=document.getElementById("practiceBody");
+  if(quizCount>=quizTotal){
+    body.innerHTML=`<div class="empty"><div class="big">${quizScore>=quizTotal*0.7?'🏆':'💪'}</div>${L().quizRes(quizScore,quizTotal)}<div class="flash-actions" style="max-width:240px;margin:18px auto 0"><button class="know" id="qRestart">${L().newQuiz}</button></div></div>`;
+    document.getElementById("qRestart").addEventListener("click",startQuiz);return;
+  }
+  const pool=practicePool();
+  const correct=pool[Math.floor(Math.random()*pool.length)];
+  const opts=shuffle([correct,...shuffle(ALL.filter(e=>e.key!==correct.key)).slice(0,3)]);
+  const dc=disp(correct);
+  body.innerHTML=`<div class="progress"><div style="width:${Math.round(quizCount/quizTotal*100)}%"></div></div>
+    <div class="quiz-q"><div class="label">${L().quizQ}</div><div class="q">${dc.it}</div></div>
+    <div class="opts" id="opts"></div><div class="score-pill">${L().quizProg(quizCount+1,quizTotal,quizScore)}</div>`;
+  speak(dc.it,null);
+  const wrap=document.getElementById("opts");
+  opts.forEach(o=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=disp(o).tr;
+    b.addEventListener("click",()=>{
+      document.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+      if(o.key===correct.key){b.classList.add("correct");quizScore++;}
+      else{b.classList.add("wrong");[...wrap.children].forEach(x=>{if(x.textContent===dc.tr)x.classList.add("correct");});}
+      quizCount++;setTimeout(drawQuiz,1100);
+    });
+    wrap.appendChild(b);
+  });
+}
+function renderPractice(){if(practiceMode==="flash")startFlash();else startQuiz();}
+
+function initRate(){
+  document.querySelectorAll("#rateOpts button").forEach(b=>{
+    b.classList.toggle("active",parseFloat(b.dataset.rate)===rate);
+    b.addEventListener("click",()=>{
+      rate=parseFloat(b.dataset.rate);store.set("rate_gr",rate);
+      document.querySelectorAll("#rateOpts button").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");speak("Γεια σας",null);
+    });
+  });
+}
+document.getElementById("testVoice").addEventListener("click",()=>speak("Γεια σας!",null));
+document.getElementById("clearFav").addEventListener("click",()=>{favs=new Set();store.set("favs_gr",[]);toast(L().favClear);renderFav();});
+
+function showView(view){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById("view-"+view).classList.add("active");
+  document.getElementById("scroll").scrollTop=0;
+}
+function goTab(tab){
+  currentTab=tab;currentView=tab;
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  document.getElementById("topbar").classList.remove("has-back");
+  document.getElementById("title").innerHTML=L().titles[tab];
+  if(tab==="home"){renderHero();renderGrid();searchInput.value="";
+    document.getElementById("searchResults").innerHTML="";
+    document.getElementById("hero").style.display="";document.getElementById("catGrid").style.display="";}
+  else if(tab==="fav"){renderFav();}
+  else if(tab==="practice"){renderPractice();}
+  showView(tab);
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>goTab(b.dataset.tab)));
+document.getElementById("backBtn").addEventListener("click",()=>goTab("home"));
+
+let toastT;
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),1600);}
+
+function fillWelcome(){
+  document.getElementById("wGreet").innerHTML=L().wGreet;
+  document.getElementById("wP1").innerHTML=L().wP1;
+  document.getElementById("wP2").innerHTML=L().wP2;
+  const sign=document.getElementById("wSign");
+  sign.textContent=L().wSign||"";sign.style.display=L().wSign?"":"none";
+  document.getElementById("welcomeClose").textContent=L().wBtn;
+}
+const welcome=document.getElementById("welcome");
+function closeWelcome(){welcome.classList.remove("show");}
+document.getElementById("welcomeClose").addEventListener("click",closeWelcome);
+welcome.addEventListener("click",e=>{if(e.target===welcome)closeWelcome();});
+
+function applyStatic(){
+  searchInput.placeholder=L().searchPlaceholder;
+  document.querySelectorAll(".nav button").forEach(b=>b.querySelector(".lbl").textContent=L().nav[b.dataset.tab]);
+  document.getElementById("segFlash").textContent=L().segFlash;
+  document.getElementById("segQuiz").textContent=L().segQuiz;
+  document.getElementById("setRateT").textContent=L().rateT;
+  document.getElementById("setRateD").textContent=L().rateD;
+  document.getElementById("rateSlow").textContent=L().slow;
+  document.getElementById("rateNormal").textContent=L().normal;
+  document.getElementById("rateFast").textContent=L().fast;
+  document.getElementById("setTestT").textContent=L().testT;
+  document.getElementById("setTestD").textContent=L().testD;
+  document.getElementById("testVoice").textContent=L().testB;
+  document.getElementById("setClearT").textContent=L().clearT;
+  document.getElementById("setClearD").textContent=L().clearD;
+  document.getElementById("clearFav").textContent=L().clearB;
+  document.querySelectorAll(".lang-toggle button").forEach(b=>b.classList.toggle("active",b.dataset.l===lang));
+  fillWelcome();updateVoiceInfo();
+}
+function setLang(l){
+  if(l===lang)return;
+  lang=l;store.set("lang_gr",l);document.documentElement.lang=l;
+  applyStatic();
+  if(currentView==="cat"&&currentCatId)openCat(currentCatId);
+  else if(currentView==="fav")renderFav();
+  else if(currentView==="practice")renderPractice();
+  else{document.getElementById("title").innerHTML=L().titles[currentTab];renderHero();renderGrid();
+    if(searchInput.value.trim())searchInput.dispatchEvent(new Event("input"));}
+}
+document.querySelectorAll(".lang-toggle button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
+
+/* INIT */
+document.documentElement.lang=lang;
+applyStatic();renderHero();renderGrid();initRate();
+setTimeout(()=>welcome.classList.add("show"),400);
+</script>
+</body>
+</html>
